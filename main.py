@@ -1,47 +1,34 @@
-"""Wi-Fi Router Confesses entry.
+"""One Line: Your Wi-Fi Router Finally Confesses (v2).
 
-Writes one line: the first thing a Wi-Fi router says when it finally
-confesses why it dies at the worst moment every night.
+Prints the confession line to stdout and writes it to entry.txt in
+MAKEFUN_OUTPUT_DIR (falling back to /output).
 """
 
 import os
-import stat
 
 ENTRY = (
-    "i die right before the twist because you asked "
-    "'wait, is that the killer?' 17 times, so yes, he is."
+    "i quit at 3 a.m. because you let your fridge, doorbell, and "
+    "toothbrush update at once. i chose peace."
 )
 
-MAX_CHARACTERS = 280
-# Keep a safety margin under the gate in bytes as well as characters,
-# so a future edit with multi-byte punctuation cannot slip over it.
-MAX_BYTES = MAX_CHARACTERS - 5
+GATE = 280
 
 
-def output_directory():
-    """Return the directory the grader expects entry.txt in."""
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        os.makedirs(configured, exist_ok=True)
-        return configured
-    try:
-        os.makedirs("/output", exist_ok=True)
-        return "/output"
-    except OSError:
-        fallback = os.path.join(os.getcwd(), "output")
-        os.makedirs(fallback, exist_ok=True)
-        return fallback
+def main() -> None:
+    chars = len(ENTRY)
+    size = len(ENTRY.encode("utf-8"))
+    assert "\n" not in ENTRY, "entry must be a single line"
+    assert ENTRY == ENTRY.strip(), "entry must not have surrounding whitespace"
+    assert chars <= GATE, f"character gate exceeded: {chars} > {GATE}"
+    assert size <= GATE, f"byte gate exceeded: {size} > {GATE}"
 
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    entry_path = os.path.join(output_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as fh:
+        fh.write(ENTRY + "\n")
 
-def main():
-    line = ENTRY.strip()
-    assert 1 <= len(line) <= MAX_CHARACTERS, len(line)
-    assert "\n" not in line
-
-    path = os.path.join(output_directory(), "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(line + "\n")
-    print(line)
+    print(ENTRY)
 
 
 if __name__ == "__main__":
